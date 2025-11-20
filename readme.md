@@ -1,16 +1,23 @@
-# Custom pipeline using a bash script
+# Building and deploying from within a container
 
-The pull-and-push.sh script is an automation test that serves a purpose of pulling a Github repository with Dockerfile in it and pushing it to Docker hub. For the script to work you have to have both Git and Docker installed and properly configured.
+The project is a deployment pipeline test that uses [pull-and-push-script](https://github.com/VilleJuhan1/shell-script-for-pulling-building-and-pushing-container-image) as a base but takes it a step further by containerizing the whole process.
 
-The code was generated and refactored with the assistance of two separate LLMs (GPT-5 mini, Gemini 2.5 Pro).
-
-## How to use
-
-Go to the project folder and run the following command. Remember to +x if needed. Always review the code before running!
+# How to build
 
 ```bash
-#chmod +x pull-and-push.sh
-./pull-and-push.sh githubusername/repositoryname dockerusername/repositoryname
+docker build -t pull-and-push .
 ```
 
-If there are no errors, a new image should appear at the target repository.
+## How to run
+
+Using a separate .env file with DOCKER_USER and DOCKER_PWD variables set:
+
+```bash
+docker run --env-file .env -v /var/run/docker.sock:/var/run/docker.sock pull-and-push owner/repo dockerhub-user/repo
+```
+
+Using environmental variables:
+
+```bash
+docker run -e DOCKER_USER=myuser -e DOCKER_PWD=mytoken -v /var/run/docker.sock:/var/run/docker.sock pull-and-push owner/repo dockerhub-user/repo
+```

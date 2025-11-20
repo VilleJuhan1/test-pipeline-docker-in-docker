@@ -6,6 +6,9 @@ if [ -z "$DOCKER_USER" ] || [ -z "$DOCKER_PWD" ]; then
     exit 1
 fi
 
+echo "DEBUG: Received $# arguments"
+echo "DEBUG: Arguments are: $@"
+
 echo "$DOCKER_PWD" | docker login -u "$DOCKER_USER" --password-stdin
 
-exec ./pull-and-push.sh "$@"
+exec /app/pull-and-push.sh "$@"

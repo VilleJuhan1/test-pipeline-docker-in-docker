@@ -16,6 +16,7 @@ usage() {
     echo "Use the following syntax: $0 <github-repo> <dockerhub-repo>"
     echo "  <github-repo>   : github URL or owner/repo"
     echo "  <dockerhub-repo>: docker repo username/repo[:tag]"
+    echo "  You tried: $0 $*"
     exit "${1:-1}"
 }
 
@@ -143,17 +144,13 @@ build_image() {
 }
 
 ## Push the Docker image to Docker Hub after user confirmation
+## This was refactored from the original as there was a confirmation prompt that was blocking the automated flow.
 push_image() {
-    read -p "Push image $IMAGE to Docker Hub? [y/N] " -n 1 -r
-    echo
-    if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-        echo "Push aborted by user."
-        exit 0
-    fi
-
     echo "Pushing image: $IMAGE"
     if ! docker push "$IMAGE"; then
-        error "docker push failed. Are you logged in?" 10
+        error "docker push failed. Common causes:" 10
+        error " - not logged in: run 'docker login' and try again" 10
+        error " - repository name does not exist or you lack permission" 10
     fi
 }
 
@@ -174,7 +171,10 @@ main() {
     update_submodules_if_any    
     find_dockerfile
     build_image
+
+    echo "DEBUG: About to push image: $IMAGE"
     push_image
+    echo "DEBUG: Push completed"
 
     echo "Success: pushed $IMAGE"
 }
